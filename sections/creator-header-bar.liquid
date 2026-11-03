@@ -14,71 +14,54 @@
 {% endcomment %}
 
 {%- liquid
-  # Each list is walked on its own rather than joined with concat: an empty
-  # collection list setting breaks a concat chain and silently drops every list
-  # after it, so creators in a later overflow list would never match.
-  assign creator_list_keys = 'creator_landing_pages_collections,creator_landing_pages_collections_overflow,creator_landing_pages_collections_overflow_2,creator_landing_pages_collections_overflow_3' | split: ','
-
-  assign is_creator_page = false
-
-  if settings.enable_creator_landing_pages
-    if collection
-      for list_key in creator_list_keys
-        for creator_collection in settings[list_key]
-          if creator_collection.title == collection.title
-            assign creator_source = collection
-            assign is_creator_page = true
-            break
-          endif
-        endfor
-        if is_creator_page
-          break
-        endif
-      endfor
-    endif
-
-    if is_creator_page == false and product
-      for product_collection in product.collections
-        for list_key in creator_list_keys
-          for creator_collection in settings[list_key]
-            if creator_collection.title == product_collection.title
-              assign creator_source = product_collection
-              assign is_creator_page = true
-              break
-            endif
-          endfor
-          if is_creator_page
-            break
-          endif
-        endfor
-        if is_creator_page
-          break
-        endif
-      endfor
-    endif
-  endif
+  capture creator_handle
+    render 'creator-source'
+  endcapture
+  assign creator_handle = creator_handle | strip
 -%}
 
-{%- if is_creator_page -%}
+{%- if creator_handle != blank -%}
   {%- liquid
-    assign creator_x = creator_source.metafields.custom.creator_landing_page_x_account
-    assign creator_instagram = creator_source.metafields.custom.creator_landing_page_instagram_account
-    assign creator_twitch = creator_source.metafields.custom.creator_landing_page_twitch_account
-    assign creator_youtube = creator_source.metafields.custom.creator_landing_page_youtube_account
-    assign creator_tiktok = creator_source.metafields.custom.creator_landing_page_tiktok_account
-    assign creator_bluesky = creator_source.metafields.custom.creator_landing_page_bluesky_account
+    assign creator_source = collections[creator_handle]
+    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
 
-    assign creator_logo = creator_source.metafields.custom.creator_landing_page_logo
+    if creator_overrides
+      assign creator_x = creator_overrides.x_account
+      assign creator_instagram = creator_overrides.instagram_account
+      assign creator_twitch = creator_overrides.twitch_account
+      assign creator_youtube = creator_overrides.youtube_account
+      assign creator_tiktok = creator_overrides.tiktok_account
+      assign creator_bluesky = creator_overrides.bluesky_account
+
+      assign creator_logo = creator_overrides.logo
+
+      assign border_color = creator_overrides.header_outer_background | default: 'transparent'
+      assign border_thickness = creator_overrides.header_border_thickness | default: 2
+      assign inner_background = creator_overrides.header_background | default: 'transparent'
+      assign content_color = creator_overrides.header_text_color | default: 'currentColor'
+    else
+      # LEGACY-METAFIELDS: delete this branch once every creator is migrated
+      assign creator_x = creator_source.metafields.custom.creator_landing_page_x_account
+      assign creator_instagram = creator_source.metafields.custom.creator_landing_page_instagram_account
+      assign creator_twitch = creator_source.metafields.custom.creator_landing_page_twitch_account
+      assign creator_youtube = creator_source.metafields.custom.creator_landing_page_youtube_account
+      assign creator_tiktok = creator_source.metafields.custom.creator_landing_page_tiktok_account
+      assign creator_bluesky = creator_source.metafields.custom.creator_landing_page_bluesky_account
+
+      assign creator_logo = creator_source.metafields.custom.creator_landing_page_logo
+
+      assign border_color = creator_source.metafields.custom.creator_landing_page_outer_header_background | default: 'transparent'
+      assign border_thickness = creator_source.metafields.custom.creator_landing_page_header_border_thickness | default: 2
+      assign inner_background = creator_source.metafields.custom.creator_landing_page_header_background | default: 'transparent'
+      assign content_color = creator_source.metafields.custom.creator_landing_page_header_content_color | default: 'currentColor'
+    endif
+
     assign creator_description = creator_source.description
 
-    assign border_color = creator_source.metafields.custom.creator_landing_page_outer_header_background | default: 'transparent'
-    assign border_thickness = creator_source.metafields.custom.creator_landing_page_header_border_thickness | default: 2
     # No outer colour means no border, rather than a transparent one that still adds height
     if border_color == 'transparent'
       assign border_thickness = 0
     endif
-    assign inner_background = creator_source.metafields.custom.creator_landing_page_header_background | default: 'transparent'
-    assign content_color = creator_source.metafields.custom.creator_landing_page_header_content_color | default: 'currentColor'
   -%}
 
   {%- style -%}

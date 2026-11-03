@@ -1,0 +1,101 @@
+{% comment %}
+  Creator Source
+
+  Prints the handle of the creator collection behind the current page, or
+  nothing when the page has no creator. Every creator-aware file resolves its
+  creator here, then reads that collection's data. Strip the captured handle:
+  the capture picks up surrounding whitespace, and an unstripped handle finds
+  no collection.
+
+    capture creator_handle
+      render 'creator-source'
+    endcapture
+    assign creator_handle = creator_handle | strip
+    assign creator_source = collections[creator_handle]
+    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+
+  A collection is a creator when its custom.creator_overrides metafield points
+  to a Creator Overrides entry, or (legacy) when its title is in one of the four
+  creator collection lists in theme settings.
+
+  The page's collection is checked first, then the product's collections. When
+  more than one is a creator, a creator's own collection wins over one that
+  groups several creators, such as Artist Alley:
+  1. Creator Overrides entries without Shared Collection set
+  2. Legacy collections, in list order (main list first, then each overflow)
+  3. Creator Overrides entries with Shared Collection set
+  Ties go to the earlier candidate.
+
+  Accepts:
+  - candidate: {Collection} Check only this collection instead of the page (optional)
+{% endcomment %}
+
+{%- liquid
+  if settings.enable_creator_landing_pages
+    # LEGACY-METAFIELDS: the four creator collection lists, until every creator
+    # has a Creator Overrides entry. Each list is walked on its own rather than
+    # joined with concat: an empty collection list setting breaks a concat chain
+    # and silently drops every list after it.
+    assign legacy_lists = ''
+    assign creator_list_keys = 'creator_landing_pages_collections,creator_landing_pages_collections_overflow,creator_landing_pages_collections_overflow_2,creator_landing_pages_collections_overflow_3' | split: ','
+    for list_key in creator_list_keys
+      assign list_titles = '|'
+      for listed_collection in settings[list_key]
+        assign list_titles = list_titles | append: listed_collection.title | append: '|'
+      endfor
+      assign legacy_lists = legacy_lists | append: list_titles | append: '~~'
+    endfor
+    assign legacy_lists = legacy_lists | split: '~~'
+
+    if candidate
+      assign candidate_handles = candidate.handle
+    else
+      assign candidate_handles = collection.handle | default: ''
+      if product
+        assign product_collection_handles = product.collections | map: 'handle' | join: ','
+        assign candidate_handles = candidate_handles | append: ',' | append: product_collection_handles
+      endif
+    endif
+
+    assign best_handle = ''
+    assign best_rank = 99
+    assign candidate_handles = candidate_handles | split: ','
+    for candidate_handle in candidate_handles
+      if candidate_handle == blank
+        continue
+      endif
+
+      assign candidate_collection = collections[candidate_handle]
+      assign rank = 99
+      assign candidate_overrides = candidate_collection.metafields.custom.creator_overrides.value
+
+      if candidate_overrides != blank
+        if candidate_overrides.shared_collection.value == true
+          assign rank = 5
+        else
+          assign rank = 0
+        endif
+      else
+        # LEGACY-METAFIELDS: ranks 1 to 4 by list
+        assign title_marker = '|' | append: candidate_collection.title | append: '|'
+        for list_titles in legacy_lists
+          if list_titles contains title_marker
+            assign rank = forloop.index
+            break
+          endif
+        endfor
+      endif
+
+      if rank < best_rank
+        assign best_rank = rank
+        assign best_handle = candidate_collection.handle
+      endif
+
+      if best_rank == 0
+        break
+      endif
+    endfor
+
+    echo best_handle
+  endif
+-%}

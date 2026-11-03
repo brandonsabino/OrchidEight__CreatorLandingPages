@@ -5,9 +5,9 @@
   from the theme's Social media settings, under a configurable heading.
 
   With "Show line item socials" on, each line item's product collections are
-  checked against the creator collection lists, and every creator with an item
-  in the cart gets their own row of icons from their creator_landing_page_*
-  metafields. Each creator appears once however many of their items are in the
+  checked with the creator-source snippet, and every creator with an item in
+  the cart gets their own row of icons from their Creator Overrides entry (or
+  their legacy creator_landing_page_* metafields). Each creator appears once however many of their items are in the
   cart, and creators with no social metafields are skipped.
 
   The cart page updates line items without a reload, so cart-social-bar.js
@@ -38,10 +38,6 @@
   assign creator_handles = '|'
 
   if section.settings.show_line_item_socials and settings.enable_creator_landing_pages
-    # Each list is walked on its own: an empty collection list setting breaks a
-    # concat chain and silently drops every list after it.
-    assign creator_list_keys = 'creator_landing_pages_collections,creator_landing_pages_collections_overflow,creator_landing_pages_collections_overflow_2,creator_landing_pages_collections_overflow_3' | split: ','
-
     for item in cart.items
       for product_collection in item.product.collections
         assign marker = '|' | append: product_collection.handle | append: '|'
@@ -49,21 +45,13 @@
           continue
         endif
 
-        assign is_creator = false
-        for list_key in creator_list_keys
-          for creator_collection in settings[list_key]
-            if creator_collection.title == product_collection.title
-              assign is_creator = true
-              break
-            endif
-          endfor
-          if is_creator
-            break
-          endif
-        endfor
+        capture matched_handle
+          render 'creator-source', candidate: product_collection
+        endcapture
+        assign matched_handle = matched_handle | strip
 
-        if is_creator
-          assign creator_handles = creator_handles | append: product_collection.handle | append: '|'
+        if matched_handle != blank
+          assign creator_handles = creator_handles | append: matched_handle | append: '|'
         endif
       endfor
     endfor
@@ -123,12 +111,24 @@
         {%- for creator_handle in creator_handle_list -%}
           {%- liquid
             assign creator = collections[creator_handle]
-            assign creator_x = creator.metafields.custom.creator_landing_page_x_account.value.url
-            assign creator_instagram = creator.metafields.custom.creator_landing_page_instagram_account.value.url
-            assign creator_twitch = creator.metafields.custom.creator_landing_page_twitch_account.value.url
-            assign creator_youtube = creator.metafields.custom.creator_landing_page_youtube_account.value.url
-            assign creator_tiktok = creator.metafields.custom.creator_landing_page_tiktok_account.value.url
-            assign creator_bluesky = creator.metafields.custom.creator_landing_page_bluesky_account.value.url
+            assign creator_overrides = creator.metafields.custom.creator_overrides.value
+
+            if creator_overrides
+              assign creator_x = creator_overrides.x_account.value.url
+              assign creator_instagram = creator_overrides.instagram_account.value.url
+              assign creator_twitch = creator_overrides.twitch_account.value.url
+              assign creator_youtube = creator_overrides.youtube_account.value.url
+              assign creator_tiktok = creator_overrides.tiktok_account.value.url
+              assign creator_bluesky = creator_overrides.bluesky_account.value.url
+            else
+              # LEGACY-METAFIELDS: delete this branch once every creator is migrated
+              assign creator_x = creator.metafields.custom.creator_landing_page_x_account.value.url
+              assign creator_instagram = creator.metafields.custom.creator_landing_page_instagram_account.value.url
+              assign creator_twitch = creator.metafields.custom.creator_landing_page_twitch_account.value.url
+              assign creator_youtube = creator.metafields.custom.creator_landing_page_youtube_account.value.url
+              assign creator_tiktok = creator.metafields.custom.creator_landing_page_tiktok_account.value.url
+              assign creator_bluesky = creator.metafields.custom.creator_landing_page_bluesky_account.value.url
+            endif
           -%}
 
           {%- if creator_x != blank

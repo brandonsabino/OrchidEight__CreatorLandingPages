@@ -1,65 +1,32 @@
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 {{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
 
-{% assign is_creator_landing_page = false %}
-{% assign collection_page_match = false %}
+{%- liquid
+  capture creator_handle
+    render 'creator-source'
+  endcapture
+  assign creator_handle = creator_handle | strip
 
-<!-- Initialize variables to store metafield values if a match is found -->
-{% assign creator_collection_banner_background = '' %}
+  assign is_creator_landing_page = false
+  assign creator_collection_banner_background = ''
 
-<!-- Check if this is a collection page and if there's a match in settings.creator_landing_pages_collections -->
-{% if collection %}
-  {% for creator_collection in settings.creator_landing_pages_collections %}
-    {% if creator_collection.title == collection.title and settings.enable_creator_landing_pages %}
-      {% assign collection_page_match = true %}
-      {% assign creator_collection_banner_background = collection.metafields.custom.collection_banner_background_color %}
-      {% assign creator_collection_banner_text_color = collection.metafields.custom.collection_banner_text_color %}
-      {% assign creator_collection_banner_text_alignment = collection.metafields.custom.collection_banner_text_alignment %}
-      {% break %}
-    {% endif %}
-  {% endfor %}
-  
-  {% if collection_page_match == false %}
-    {% for creator_collection in settings.creator_landing_pages_collections_overflow %}
-      {% if creator_collection.title == collection.title and settings.enable_creator_landing_pages %}
-        {% assign collection_page_match = true %}
-        {% assign creator_collection_banner_background = collection.metafields.custom.collection_banner_background_color %}
-        {% assign creator_collection_banner_text_color = collection.metafields.custom.collection_banner_text_color %}
-        {% assign creator_collection_banner_text_alignment = collection.metafields.custom.collection_banner_text_alignment %}
-        {% break %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
+  if creator_handle != blank and collection.handle == creator_handle
+    assign is_creator_landing_page = true
+    assign creator_source = collections[creator_handle]
+    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
 
-  {% if collection_page_match == false %}
-    {% for creator_collection in settings.creator_landing_pages_collections_overflow_2 %}
-      {% if creator_collection.title == collection.title and settings.enable_creator_landing_pages %}
-        {% assign collection_page_match = true %}
-        {% assign creator_collection_banner_background = collection.metafields.custom.collection_banner_background_color %}
-        {% assign creator_collection_banner_text_color = collection.metafields.custom.collection_banner_text_color %}
-        {% assign creator_collection_banner_text_alignment = collection.metafields.custom.collection_banner_text_alignment %}
-        {% break %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-
-  {% if collection_page_match == false %}
-    {% for creator_collection in settings.creator_landing_pages_collections_overflow_3 %}
-      {% if creator_collection.title == collection.title and settings.enable_creator_landing_pages %}
-        {% assign collection_page_match = true %}
-        {% assign creator_collection_banner_background = collection.metafields.custom.collection_banner_background_color %}
-        {% assign creator_collection_banner_text_color = collection.metafields.custom.collection_banner_text_color %}
-        {% assign creator_collection_banner_text_alignment = collection.metafields.custom.collection_banner_text_alignment %}
-        {% break %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-{% endif %}
-
-<!-- Set is_creator_landing_page if either collection_page_match or product_page_match is true -->
-{% if collection_page_match %}
-  {% assign is_creator_landing_page = true %}
-{% endif %}
+    if creator_overrides
+      assign creator_collection_banner_background = creator_overrides.banner_background
+      assign creator_collection_banner_text_color = creator_overrides.banner_text_color
+      assign creator_collection_banner_text_alignment = creator_overrides.banner_text_alignment
+    else
+      # LEGACY-METAFIELDS: delete this branch once every creator is migrated
+      assign creator_collection_banner_background = creator_source.metafields.custom.collection_banner_background_color
+      assign creator_collection_banner_text_color = creator_source.metafields.custom.collection_banner_text_color
+      assign creator_collection_banner_text_alignment = creator_source.metafields.custom.collection_banner_text_alignment
+    endif
+  endif
+-%}
 
 {%- style -%}
   @media screen and (max-width: 749px) {

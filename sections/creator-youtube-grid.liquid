@@ -17,48 +17,16 @@
 <script src="{{ 'creator-youtube-grid.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
-  # Each list is walked on its own rather than joined with concat: an empty
-  # collection list setting breaks a concat chain and silently drops every list
-  # after it, so creators in a later overflow list would never match.
-  assign creator_list_keys = 'creator_landing_pages_collections,creator_landing_pages_collections_overflow,creator_landing_pages_collections_overflow_2,creator_landing_pages_collections_overflow_3' | split: ','
+  capture creator_handle
+    render 'creator-source'
+  endcapture
+  assign creator_handle = creator_handle | strip
 
   assign is_creator_page = false
-
-  if settings.enable_creator_landing_pages
-    if collection
-      for list_key in creator_list_keys
-        for creator_collection in settings[list_key]
-          if creator_collection.title == collection.title
-            assign creator_source = collection
-            assign is_creator_page = true
-            break
-          endif
-        endfor
-        if is_creator_page
-          break
-        endif
-      endfor
-    endif
-
-    if is_creator_page == false and product
-      for product_collection in product.collections
-        for list_key in creator_list_keys
-          for creator_collection in settings[list_key]
-            if creator_collection.title == product_collection.title
-              assign creator_source = product_collection
-              assign is_creator_page = true
-              break
-            endif
-          endfor
-          if is_creator_page
-            break
-          endif
-        endfor
-        if is_creator_page
-          break
-        endif
-      endfor
-    endif
+  if creator_handle != blank
+    assign is_creator_page = true
+    assign creator_source = collections[creator_handle]
+    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
   endif
 
   assign is_stacked = false
@@ -67,7 +35,10 @@
   endif
 
   assign channel_url = section.settings.channel_url
-  if channel_url == blank and is_creator_page
+  if channel_url == blank and creator_overrides
+    assign channel_url = creator_overrides.youtube_account.value.url
+  elsif channel_url == blank and is_creator_page
+    # LEGACY-METAFIELDS: delete this branch once every creator is migrated
     assign channel_url = creator_source.metafields.custom.creator_landing_page_youtube_account.value.url
   endif
 -%}

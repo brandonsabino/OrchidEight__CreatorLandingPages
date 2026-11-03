@@ -2,49 +2,25 @@
 {{ 'component-slideshow.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
+  capture creator_handle
+    render 'creator-source'
+  endcapture
+  assign creator_handle = creator_handle | strip
+
   assign collection_page_match = false
-
-  if collection and settings.enable_creator_landing_pages
-    for creator_collection in settings.creator_landing_pages_collections
-      if creator_collection.title == collection.title
-        assign collection_page_match = true
-        break
-      endif
-    endfor
-
-    if collection_page_match == false
-      for creator_collection in settings.creator_landing_pages_collections_overflow
-        if creator_collection.title == collection.title
-          assign collection_page_match = true
-          break
-        endif
-      endfor
-    endif
-
-    if collection_page_match == false
-      for creator_collection in settings.creator_landing_pages_collections_overflow_2
-        if creator_collection.title == collection.title
-          assign collection_page_match = true
-          break
-        endif
-      endfor
-    endif
-
-    if collection_page_match == false
-      for creator_collection in settings.creator_landing_pages_collections_overflow_3
-        if creator_collection.title == collection.title
-          assign collection_page_match = true
-          break
-        endif
-      endfor
-    endif
+  if creator_handle != blank and collection.handle == creator_handle
+    assign collection_page_match = true
+    assign creator_overrides = collection.metafields.custom.creator_overrides.value
   endif
 
-  # When the collection image is enabled, the metafield is the only source: no image hides the section
+  # When the collection image is enabled, the creator's banner image is the only source: no image hides the section
   assign hide_section = false
   if section.settings.use_collection_banner_image
     assign banner_image = nil
-    if collection_page_match
+    if creator_overrides
+      assign banner_image = creator_overrides.banner_image.value
+    elsif collection_page_match
+      # LEGACY-METAFIELDS: delete this branch once every creator is migrated
       assign banner_image = collection.metafields.custom.collection_banner_image.value
     endif
     if banner_image == blank
@@ -122,7 +98,7 @@
       "type": "checkbox",
       "id": "use_collection_banner_image",
       "label": "Use creator collection banner image",
-      "info": "On creator collection pages, shows the image from the collection's custom.collection_banner_image metafield. The section is hidden when the metafield is empty or the page isn't a creator collection.",
+      "info": "On creator collection pages, shows the creator's Banner Image from their Creator Overrides entry, or the legacy custom.collection_banner_image metafield. The section is hidden when there's no image or the page isn't a creator collection.",
       "default": false
     }
   ],
