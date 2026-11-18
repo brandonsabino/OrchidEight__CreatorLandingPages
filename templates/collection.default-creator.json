@@ -20,6 +20,7 @@
       "type": "creator-twitch-banner",
       "name": "Creator Twitch Banner",
       "settings": {
+        "require_opt_in": true,
         "heading": "",
         "heading_size": "h1",
         "channel": "",
@@ -30,6 +31,10 @@
         "muted": true,
         "show_channel_link": true,
         "channel_link_label": "Watch on Twitch",
+        "show_secondary_button": false,
+        "secondary_button_label": "Shop the collection",
+        "secondary_button_target_id": "",
+        "secondary_button_link": "",
         "color_scheme": "",
         "padding_top": 0,
         "padding_bottom": 0
@@ -104,6 +109,7 @@
       ],
       "custom_css": [],
       "settings": {
+        "target_id": "",
         "enabled_filtered_sections": false,
         "products_per_page": 24,
         "columns_desktop": 3,
