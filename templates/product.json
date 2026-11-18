@@ -45,6 +45,14 @@
             "text": "{{ product.metafields.shopify.fabric | metafield_text: field: 'label' }}",
             "text_style": "body"
           }
+        },
+        "inventory_QdH78M": {
+          "type": "inventory",
+          "settings": {
+            "text_style": "body",
+            "inventory_threshold": 10,
+            "show_inventory_quantity": true
+          }
         }
       },
       "block_order": [
@@ -53,7 +61,8 @@
         "variant_picker",
         "buy_buttons",
         "description",
-        "text_94DYCd"
+        "text_94DYCd",
+        "inventory_QdH78M"
       ],
       "settings": {
         "enable_sticky_info": true,

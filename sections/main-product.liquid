@@ -256,6 +256,13 @@
                   {%- endform -%}
                 </div>
               {%- when 'inventory' -%}
+                {%- comment -%}
+                  Opt-in per product: renders only when the Boolean product metafield
+                  custom.show_inventory_status is explicitly true. Unset or false hides it.
+                  product-info.js null-checks #Inventory-*, so variant changes are safe
+                  when the element is absent.
+                {%- endcomment -%}
+                {%- if product.metafields.custom.show_inventory_status.value == true -%}
                 <p
                   class="product__inventory{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.inventory_management != 'shopify' %} visibility-hidden{% endif %}"
                   {{ block.shopify_attributes }}
@@ -306,6 +313,7 @@
                     {%- endif -%}
                   {%- endif -%}
                 </p>
+                {%- endif -%}
               {%- when 'description' -%}
                 {%- if product.description != blank -%}
                   <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
