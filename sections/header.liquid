@@ -159,15 +159,43 @@
       padding-bottom: 0.8rem;
     }
 
-    /* Only as many columns as the menu needs, each capped so two columns do not
-       sprawl across the full page width. */
+    /* "Columns on desktop": level 2 items sit in rows of --mega-columns equal
+       columns, each with its children listed beneath it. Overrides Dawn's
+       fixed six columns and the flex layout it uses for top-center logos. */
     #shopify-section-{{ section.id }} .mega-menu__list:not(.mega-menu__list--condensed) {
-      grid-template-columns: repeat(var(--mega-columns, 6), minmax(0, 26rem));
+      display: grid;
+      grid-template-columns: repeat(var(--mega-columns, 6), minmax(0, 1fr));
       justify-content: start;
+    }
+
+    #shopify-section-{{ section.id }} .mega-menu__list:not(.mega-menu__list--condensed) > li {
+      width: auto;
+      padding-right: 0;
     }
 
     #shopify-section-{{ section.id }} .mega-menu__list {
       gap: 2.4rem 4rem;
+    }
+
+    /* A flat list (no grandchildren) flows top-to-bottom through the same
+       number of columns, so alphabetical lists still read down each column. */
+    #shopify-section-{{ section.id }} .mega-menu .mega-menu__list--condensed {
+      columns: var(--mega-columns, 6);
+      column-gap: 4rem;
+    }
+
+    #shopify-section-{{ section.id }} .mega-menu__list--condensed > li {
+      break-inside: avoid;
+    }
+
+    /* A 'View all' button stretches across every column, below them */
+    #shopify-section-{{ section.id }} .mega-menu__list:not(.mega-menu__list--condensed) > li:has(> .header__menu-item--button) {
+      grid-column: 1 / -1;
+    }
+
+    #shopify-section-{{ section.id }} .mega-menu__list--condensed > li:has(> .header__menu-item--button) {
+      column-span: all;
+      margin-top: 2.4rem;
     }
 
     #shopify-section-{{ section.id }} .header__inline-menu .header__menu-item {
@@ -696,6 +724,17 @@
       "default": "dropdown",
       "label": "t:sections.header.settings.menu_type_desktop.label",
       "info": "t:sections.header.settings.menu_type_desktop.info"
+    },
+    {
+      "type": "range",
+      "id": "mega_menu_columns",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 6,
+      "label": "Columns on desktop",
+      "info": "Top-level items in each mega menu panel are laid out in rows of this many columns, with their sub-items listed beneath them.",
+      "visible_if": "{{ section.settings.menu_type_desktop == 'mega' }}"
     },
     {
       "type": "checkbox",
