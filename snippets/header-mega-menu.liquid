@@ -48,12 +48,23 @@
                       Column count comes from the header's "Columns on desktop"
                       setting. Level 2 items fill rows of that many columns with
                       their children beneath; flat lists flow down the columns.
+                      Capped at the number of items, so a short menu centres as
+                      the columns it actually uses rather than leaving empty ones.
                     {%- endcomment -%}
-                    {%- assign mega_columns = section.settings.mega_menu_columns | default: 6 -%}
+                    {%- liquid
+                      assign mega_columns = section.settings.mega_menu_columns | default: 6 | at_most: link.links.size
+                      # A flat list fills columns top to bottom: work out the rows it needs, then
+                      # how many columns those rows really use (13 links in 6 columns is 3 rows,
+                      # which only fills 5), so no empty column throws the centring off.
+                      assign mega_rows = link.links.size | plus: mega_columns | minus: 1 | divided_by: mega_columns
+                      if link.levels == 1
+                        assign mega_columns = link.links.size | plus: mega_rows | minus: 1 | divided_by: mega_rows
+                      endif
+                    -%}
                     <ul
                       class="mega-menu__list{% if link.levels == 1 %} mega-menu__list--condensed{% endif %}"
                       role="list"
-                      style="--mega-columns: {{ mega_columns }};"
+                      style="--mega-columns: {{ mega_columns }}; --mega-rows: {{ mega_rows }};"
                     >
                       {%- for childlink in link.links -%}
                         {%- liquid
@@ -63,7 +74,7 @@
                             assign child_button = true
                           endif
                         -%}
-                        <li>
+                        <li{% if childlink.links != blank %} class="mega-menu__item--parent"{% endif %}>
                           <a
                             id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
                             href="{{ childlink.url }}"

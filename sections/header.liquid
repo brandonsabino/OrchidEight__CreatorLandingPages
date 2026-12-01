@@ -159,43 +159,44 @@
       padding-bottom: 0.8rem;
     }
 
-    /* "Columns on desktop": level 2 items sit in rows of --mega-columns equal
-       columns, each with its children listed beneath it. Overrides Dawn's
-       fixed six columns and the flex layout it uses for top-center logos. */
-    #shopify-section-{{ section.id }} .mega-menu__list:not(.mega-menu__list--condensed) {
+    /* "Columns on desktop": the panel's items sit in --mega-columns columns.
+       Each column is as wide as its longest link and the set is centred in the
+       panel, so it reads as centred whatever the link lengths. Overrides
+       Dawn's fixed six columns and the flex layout it uses for top-center
+       logos. */
+    #shopify-section-{{ section.id }} .mega-menu .mega-menu__list {
       display: grid;
-      grid-template-columns: repeat(var(--mega-columns, 6), minmax(0, 1fr));
-      justify-content: start;
+      grid-template-columns: repeat(var(--mega-columns, 6), auto);
+      justify-content: center;
+      gap: 2.4rem 6rem;
     }
 
-    #shopify-section-{{ section.id }} .mega-menu__list:not(.mega-menu__list--condensed) > li {
+    /* Standalone links (no children) are centred in their column. A column
+       heading and the links beneath it are left aligned. */
+    #shopify-section-{{ section.id }} .mega-menu__list > li {
       width: auto;
       padding-right: 0;
+      text-align: center;
     }
 
-    #shopify-section-{{ section.id }} .mega-menu__list {
-      gap: 2.4rem 4rem;
+    #shopify-section-{{ section.id }} .mega-menu__list > li.mega-menu__item--parent {
+      text-align: left;
     }
 
-    /* A flat list (no grandchildren) flows top-to-bottom through the same
-       number of columns, so alphabetical lists still read down each column. */
+    /* Level 2 items with children fill a row of columns, then wrap to the next
+       row. A flat list (no grandchildren) instead fills each column top to
+       bottom, so alphabetical lists still read down each column. */
     #shopify-section-{{ section.id }} .mega-menu .mega-menu__list--condensed {
-      columns: var(--mega-columns, 6);
-      column-gap: 4rem;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(var(--mega-rows, 1), auto);
+      row-gap: 0;
     }
 
-    #shopify-section-{{ section.id }} .mega-menu__list--condensed > li {
-      break-inside: avoid;
-    }
-
-    /* A 'View all' button stretches across every column, below them */
-    #shopify-section-{{ section.id }} .mega-menu__list:not(.mega-menu__list--condensed) > li:has(> .header__menu-item--button) {
-      grid-column: 1 / -1;
-    }
-
-    #shopify-section-{{ section.id }} .mega-menu__list--condensed > li:has(> .header__menu-item--button) {
-      column-span: all;
-      margin-top: 2.4rem;
+    /* A 'View all' button stays inside its column: as the last item of a
+       flat list, in its own grid cell, or under a column heading. */
+    #shopify-section-{{ section.id }} .mega-menu__list--condensed > li:has(> .header__menu-item--button),
+    #shopify-section-{{ section.id }} .mega-menu__list ul li:has(> .header__menu-item--button) {
+      margin-top: 1.2rem;
     }
 
     #shopify-section-{{ section.id }} .header__inline-menu .header__menu-item {
@@ -295,7 +296,10 @@
   {%- style -%}
     /* Desktop menus only — the drawer keeps plain links.
        --color-button comes from the panel's menu colour scheme. */
-    #shopify-section-{{ section.id }} .header__menu-item--button {
+    /* Doubled class on the mega menu variant so the level 2 link size and
+       padding rules above do not override the button's. */
+    #shopify-section-{{ section.id }} .header__menu-item--button,
+    #shopify-section-{{ section.id }} .mega-menu__link.mega-menu__link--level-2.header__menu-item--button {
       display: flex;
       align-items: center;
       justify-content: center;
