@@ -58,6 +58,34 @@
         "accessibility_info": ""
       }
     },
+    "rich_text_QVJAjL": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_7iMQnU": {
+          "type": "heading",
+          "settings": {
+            "heading": "10% OFF ANY ORDER OF $100.00 OR MORE FROM 11-25 TO 12-10!",
+            "heading_size": "h1",
+            "heading_font_family": "sans_serif_n4",
+            "heading_font_family_import": "",
+            "use_greston_font": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_7iMQnU"
+      ],
+      "custom_css": [],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-3ac0ef6f-497a-4b88-93fb-4946123c3878",
+        "full_width": true,
+        "padding_top": 40,
+        "padding_bottom": 52
+      }
+    },
     "marquee_text_FY3qhb": {
       "type": "marquee-text",
       "disabled": true,
@@ -148,6 +176,7 @@
         "highlighted_products_VceLmC"
       ],
       "settings": {
+        "target_id": "",
         "enabled_filtered_sections": false,
         "products_per_page": 36,
         "columns_desktop": 3,
@@ -162,7 +191,7 @@
         "filter_type": "horizontal",
         "enable_sorting": false,
         "columns_mobile": "1",
-        "padding_top": 0,
+        "padding_top": 20,
         "padding_bottom": 20
       }
     }
@@ -170,6 +199,7 @@
   "order": [
     "banner",
     "slideshow_Kgjyzn",
+    "rich_text_QVJAjL",
     "marquee_text_FY3qhb",
     "countdown_a3DVUj",
     "product-grid"

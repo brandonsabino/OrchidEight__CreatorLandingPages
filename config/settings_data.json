@@ -166,7 +166,10 @@
       "kommavt",
       "radicalmari",
       "shiro-gomi",
-      "xp-to-level-3"
+      "xp-to-level-3",
+      "tmal",
+      "strawman-studio",
+      "patstaresat"
     ],
     "card_style": "card",
     "card_image_padding": 0,
@@ -514,6 +517,19 @@
         "type": "shopify://apps/goaffpro-affiliate-marketing/blocks/goaffpro-embedded-pixel/2f4d802b-86c2-47e4-8096-ae1aa3efbab2",
         "disabled": false,
         "settings": {}
+      },
+      "5876702574561846317": {
+        "type": "shopify://apps/openborder/blocks/ob_country_detection/335cda27-4b00-4fc1-bf39-81ea7041d51e",
+        "disabled": false,
+        "settings": {}
+      },
+      "5436718825146008197": {
+        "type": "shopify://apps/openborder/blocks/currency_conversion/335cda27-4b00-4fc1-bf39-81ea7041d51e",
+        "disabled": false,
+        "settings": {
+          "visibility_rule": "none",
+          "countries": ""
+        }
       }
     },
     "color_schemes": {
