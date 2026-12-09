@@ -216,8 +216,29 @@
         padding: 1.6rem;
       }
 
+      /* Wide logos at max-height can exceed the viewport. Let the grid item, link and
+         image shrink to the column instead of forcing it wider (grid items default to
+         min-width: auto, so a 1fr track grows to fit the image's intrinsic width). */
       #shopify-section-{{ section.id }} .creator-header-bar__logo {
         order: -1;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      #shopify-section-{{ section.id }} .creator-header-bar__logo-link {
+        max-width: 100%;
+      }
+
+      /* Keep the height from the width/height attributes: logo SVGs often have a
+         viewBox but no intrinsic size, and height: auto collapses them to 0x0 inside
+         the shrink-to-fit link. object-fit stops the box clamp from distorting it. */
+      #shopify-section-{{ section.id }} .creator-header-bar__logo img {
+        max-width: 100%;
+        object-fit: contain;
+      }
+
+      #shopify-section-{{ section.id }} .creator-header-bar__title {
+        white-space: normal;
       }
 
       #shopify-section-{{ section.id }} .creator-header-bar__socials {
