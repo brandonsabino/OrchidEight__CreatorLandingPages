@@ -775,6 +775,13 @@
             "custom_path": ""
           }
         },
+        "featured_collection_NQkHVg": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "strawman-studio",
+            "custom_path": ""
+          }
+        },
         "featured_collection_KjGXhj": {
           "type": "featured_collection",
           "settings": {
@@ -800,13 +807,6 @@
           "type": "featured_collection",
           "settings": {
             "collection": "sybert",
-            "custom_path": ""
-          }
-        },
-        "featured_collection_hmVt7W": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "tabletop-titans",
             "custom_path": ""
           }
         },
@@ -859,11 +859,11 @@
         "featured_collection_CtdLVW",
         "featured_collection_YyEUY6",
         "featured_collection_yph4UQ",
+        "featured_collection_NQkHVg",
         "featured_collection_KjGXhj",
         "featured_collection_km7Rdg",
         "featured_collection_ETPEGG",
         "featured_collection_HMiHDr",
-        "featured_collection_hmVt7W",
         "featured_collection_QHkCrL"
       ],
       "name": "t:sections.collection-list.presets.name",
@@ -885,6 +885,13 @@
     "collection_list_fa3NpK": {
       "type": "collection-list",
       "blocks": {
+        "featured_collection_XrnTVi": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "tabletop-titans",
+            "custom_path": ""
+          }
+        },
         "featured_collection_Drpn9p": {
           "type": "featured_collection",
           "settings": {
@@ -896,6 +903,13 @@
           "type": "featured_collection",
           "settings": {
             "collection": "the-unexpectables",
+            "custom_path": ""
+          }
+        },
+        "featured_collection_nKDEqc": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "tmal",
             "custom_path": ""
           }
         },
@@ -972,8 +986,10 @@
         }
       },
       "block_order": [
+        "featured_collection_XrnTVi",
         "featured_collection_Drpn9p",
         "featured_collection_yTXPMc",
+        "featured_collection_nKDEqc",
         "featured_collection_jrUkjm",
         "featured_collection_qGLkUL",
         "featured_collection_3KhFaB",
