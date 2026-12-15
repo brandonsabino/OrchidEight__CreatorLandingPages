@@ -380,6 +380,13 @@
             "custom_path": ""
           }
         },
+        "featured_collection_eYtTNe": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "kaiju-waifu",
+            "custom_path": ""
+          }
+        },
         "featured_collection_fw49Wh": {
           "type": "featured_collection",
           "settings": {
@@ -419,13 +426,6 @@
           "type": "featured_collection",
           "settings": {
             "collection": "limealicious",
-            "custom_path": ""
-          }
-        },
-        "featured_collection_D3BHie": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "marcodmeatball",
             "custom_path": ""
           }
         }
@@ -474,13 +474,13 @@
         "featured_collection_6B3VeN",
         "featured_collection_B7T66t",
         "featured_collection_Ki643M",
+        "featured_collection_eYtTNe",
         "featured_collection_fw49Wh",
         "featured_collection_aT7GPb",
         "featured_collection_LnVJQJ",
         "featured_collection_ThL3Cc",
         "featured_collection_i978hV",
-        "featured_collection_H9gQ4b",
-        "featured_collection_D3BHie"
+        "featured_collection_H9gQ4b"
       ],
       "settings": {
         "title": "",
@@ -500,6 +500,13 @@
     "collection_list_HY8kGf": {
       "type": "collection-list",
       "blocks": {
+        "featured_collection_beRzwk": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "marcodmeatball",
+            "custom_path": ""
+          }
+        },
         "featured_collection_etGdqW": {
           "type": "featured_collection",
           "settings": {
@@ -803,13 +810,6 @@
             "custom_path": ""
           }
         },
-        "featured_collection_HMiHDr": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "sybert",
-            "custom_path": ""
-          }
-        },
         "featured_collection_QHkCrL": {
           "type": "featured_collection",
           "disabled": true,
@@ -820,6 +820,7 @@
         }
       },
       "block_order": [
+        "featured_collection_beRzwk",
         "featured_collection_etGdqW",
         "featured_collection_TaMY4U",
         "featured_collection_Wha4xc",
@@ -863,7 +864,6 @@
         "featured_collection_KjGXhj",
         "featured_collection_km7Rdg",
         "featured_collection_ETPEGG",
-        "featured_collection_HMiHDr",
         "featured_collection_QHkCrL"
       ],
       "name": "t:sections.collection-list.presets.name",
@@ -885,6 +885,13 @@
     "collection_list_fa3NpK": {
       "type": "collection-list",
       "blocks": {
+        "featured_collection_4k9BXt": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "sybert",
+            "custom_path": ""
+          }
+        },
         "featured_collection_XrnTVi": {
           "type": "featured_collection",
           "settings": {
@@ -986,6 +993,7 @@
         }
       },
       "block_order": [
+        "featured_collection_4k9BXt",
         "featured_collection_XrnTVi",
         "featured_collection_Drpn9p",
         "featured_collection_yTXPMc",

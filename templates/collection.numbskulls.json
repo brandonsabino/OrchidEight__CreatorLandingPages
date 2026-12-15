@@ -58,6 +58,42 @@
         "accessibility_info": ""
       }
     },
+    "slideshow_pPrcyG": {
+      "type": "slideshow",
+      "blocks": {
+        "slide_3FzCD7": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Numbskulls_sale-banner_7c72d0c4-0e74-47c0-bfef-a63c0cfe8221.png",
+            "heading": "",
+            "heading_size": "h1",
+            "subheading": "",
+            "button_label": "",
+            "link": "",
+            "button_style_secondary": false,
+            "box_align": "middle-right",
+            "show_text_box": false,
+            "text_alignment": "left",
+            "image_overlay_opacity": 0,
+            "color_scheme": "scheme-1",
+            "text_alignment_mobile": "center"
+          }
+        }
+      },
+      "block_order": [
+        "slide_3FzCD7"
+      ],
+      "settings": {
+        "layout": "full_bleed",
+        "slide_height": "adapt_image",
+        "slider_visual": "dots",
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "image_behavior": "none",
+        "show_text_below": true,
+        "accessibility_info": ""
+      }
+    },
     "marquee_text_FY3qhb": {
       "type": "marquee-text",
       "disabled": true,
@@ -146,6 +182,7 @@
         "highlighted_products_VceLmC"
       ],
       "settings": {
+        "target_id": "",
         "enabled_filtered_sections": true,
         "products_per_page": 36,
         "columns_desktop": 3,
@@ -168,6 +205,7 @@
   "order": [
     "banner",
     "slideshow_Kgjyzn",
+    "slideshow_pPrcyG",
     "marquee_text_FY3qhb",
     "countdown_a3DVUj",
     "product-grid"
