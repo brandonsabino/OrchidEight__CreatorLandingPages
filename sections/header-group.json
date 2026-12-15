@@ -42,7 +42,8 @@
       "settings": {
         "logo_position": "middle-left",
         "menu": "orchid-eight-main",
-        "menu_type_desktop": "mega",
+        "menu_type_desktop": "dropdown",
+        "mega_menu_columns": 6,
         "view_all_buttons": true,
         "sticky_header_type": "always",
         "show_line_separator": false,
