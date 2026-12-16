@@ -7,3 +7,6 @@
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Creator migration script credentials
+scripts/creator-migration/.env
