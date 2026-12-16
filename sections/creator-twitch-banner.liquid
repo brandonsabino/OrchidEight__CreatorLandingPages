@@ -27,13 +27,14 @@
   if creator_handle != blank
     assign is_creator_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
+    assign creator_socials = creator_source.metafields.custom.creator_socials.value
   endif
 
   # A manual channel always wins, so the section also works off a creator page
   assign twitch_url = ''
-  if creator_overrides
-    assign twitch_url = creator_overrides.twitch_account.value.url
+  if creator_overrides_enabled
+    assign twitch_url = creator_socials.twitch_account.value.url
   elsif is_creator_page
     # LEGACY-METAFIELDS: delete this branch once every creator is migrated
     assign twitch_url = creator_source.metafields.custom.creator_landing_page_twitch_account.value.url
@@ -43,12 +44,8 @@
   # creator explicitly sets Show Twitch Banner to true; false or unset hides it.
   assign opted_out = false
   if section.settings.require_opt_in and is_creator_page
-    if creator_overrides
-      assign show_twitch_banner = creator_overrides.show_twitch_banner.value
-    else
-      # LEGACY-METAFIELDS: delete this branch once every creator is migrated
-      assign show_twitch_banner = creator_source.metafields.custom.show_twitch_banner.value
-    endif
+    # A plain collection metafield in both systems
+    assign show_twitch_banner = creator_source.metafields.custom.show_twitch_banner.value
 
     unless show_twitch_banner == true
       assign opted_out = true

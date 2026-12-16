@@ -10,15 +10,16 @@
   assign collection_page_match = false
   if creator_handle != blank and collection.handle == creator_handle
     assign collection_page_match = true
-    assign creator_overrides = collection.metafields.custom.creator_overrides.value
+    assign creator_overrides_enabled = collection.metafields.custom.creator_overrides_enabled.value
+    assign creator_collection_banner = collection.metafields.custom.creator_collection_banner.value
   endif
 
   # When the collection image is enabled, the creator's banner image is the only source: no image hides the section
   assign hide_section = false
   if section.settings.use_collection_banner_image
     assign banner_image = nil
-    if creator_overrides
-      assign banner_image = creator_overrides.banner_image.value
+    if creator_overrides_enabled
+      assign banner_image = creator_collection_banner.banner_image.value
     elsif collection_page_match
       # LEGACY-METAFIELDS: delete this branch once every creator is migrated
       assign banner_image = collection.metafields.custom.collection_banner_image.value

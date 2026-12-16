@@ -62,14 +62,16 @@
   if creator_handle != blank
     assign is_creator_landing_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
+    assign creator_accent_buttons = creator_source.metafields.custom.creator_accent_buttons.value
+    assign creator_product_cards = creator_source.metafields.custom.creator_product_cards.value
 
-    if creator_overrides
-      assign creator_accent_color = creator_overrides.accent_color
-      assign creator_product_item_toggle = creator_overrides.card_rounded
-      assign creator_product_item_background_image = creator_overrides.card_background_image
-      assign creator_product_item_background_color = creator_overrides.card_background
-      assign creator_product_item_link_color = creator_overrides.card_text_color
+    if creator_overrides_enabled
+      assign creator_accent_color = creator_accent_buttons.accent_color
+      assign creator_product_item_toggle = creator_product_cards.card_rounded
+      assign creator_product_item_background_image = creator_product_cards.card_background_image
+      assign creator_product_item_background_color = creator_product_cards.card_background
+      assign creator_product_item_link_color = creator_product_cards.card_text_color
     else
       # LEGACY-METAFIELDS: delete this branch once every creator is migrated
       assign creator_accent_color = creator_source.metafields.custom.creator_landing_page_accent_color

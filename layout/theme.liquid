@@ -60,16 +60,19 @@
           assign collection_page_match = true
         endif
         assign creator_source = collections[creator_handle]
-        assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+        assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
+        assign creator_typography = creator_source.metafields.custom.creator_typography.value
+        assign creator_accent_buttons = creator_source.metafields.custom.creator_accent_buttons.value
+        assign creator_product_cards = creator_source.metafields.custom.creator_product_cards.value
 
-        if creator_overrides
-          assign creator_heading_font = creator_overrides.heading_font_import
-          assign creator_content_font = creator_overrides.body_font_import
-          assign creator_accent_color = creator_overrides.accent_color
-          assign creator_button_primary_background = creator_overrides.button_primary_color
-          assign creator_button_secondary_background = creator_overrides.button_secondary_color
-          assign creator_product_item_background_color = creator_overrides.card_background
-          assign creator_product_item_link_color = creator_overrides.card_text_color
+        if creator_overrides_enabled
+          assign creator_heading_font = creator_typography.heading_font_import
+          assign creator_content_font = creator_typography.body_font_import
+          assign creator_accent_color = creator_accent_buttons.accent_color
+          assign creator_button_primary_background = creator_accent_buttons.button_primary_color
+          assign creator_button_secondary_background = creator_accent_buttons.button_secondary_color
+          assign creator_product_item_background_color = creator_product_cards.card_background
+          assign creator_product_item_link_color = creator_product_cards.card_text_color
         else
           # LEGACY-METAFIELDS: delete this branch once every creator is migrated
           assign creator_heading_font = creator_source.metafields.custom.creator_landing_page_heading_font_import
@@ -92,7 +95,7 @@
     %}
 
     {%- if is_creator_landing_page -%}
-      <!-- creator-overrides: {{ creator_handle }} · source: {% if creator_overrides %}metaobject{% else %}legacy{% endif %} -->
+      <!-- creator-overrides: {{ creator_handle }} · source: {% if creator_overrides_enabled %}metaobject{% else %}legacy{% endif %} -->
     {%- endif -%}
 
     {% style %}

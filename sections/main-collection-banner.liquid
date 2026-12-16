@@ -13,12 +13,13 @@
   if creator_handle != blank and collection.handle == creator_handle
     assign is_creator_landing_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
+    assign creator_collection_banner = creator_source.metafields.custom.creator_collection_banner.value
 
-    if creator_overrides
-      assign creator_collection_banner_background = creator_overrides.banner_background
-      assign creator_collection_banner_text_color = creator_overrides.banner_text_color
-      assign creator_collection_banner_text_alignment = creator_overrides.banner_text_alignment
+    if creator_overrides_enabled
+      assign creator_collection_banner_background = creator_collection_banner.banner_background
+      assign creator_collection_banner_text_color = creator_collection_banner.banner_text_color
+      assign creator_collection_banner_text_alignment = creator_collection_banner.banner_text_alignment
     else
       # LEGACY-METAFIELDS: delete this branch once every creator is migrated
       assign creator_collection_banner_background = creator_source.metafields.custom.collection_banner_background_color

@@ -13,15 +13,16 @@
 
   if creator_handle != blank
     assign creator_source = collections[creator_handle]
-    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
+    assign creator_socials = creator_source.metafields.custom.creator_socials.value
 
-    if creator_overrides
-      assign creator_x_account = creator_overrides.x_account
-      assign creator_instagram_account = creator_overrides.instagram_account
-      assign creator_youtube_account = creator_overrides.youtube_account
-      assign creator_twitch_account = creator_overrides.twitch_account
-      assign creator_tiktok_account = creator_overrides.tiktok_account
-      assign creator_bluesky_account = creator_overrides.bluesky_account
+    if creator_overrides_enabled
+      assign creator_x_account = creator_socials.x_account
+      assign creator_instagram_account = creator_socials.instagram_account
+      assign creator_youtube_account = creator_socials.youtube_account
+      assign creator_twitch_account = creator_socials.twitch_account
+      assign creator_tiktok_account = creator_socials.tiktok_account
+      assign creator_bluesky_account = creator_socials.bluesky_account
     else
       # LEGACY-METAFIELDS: delete this branch once every creator is migrated
       assign creator_x_account = creator_source.metafields.custom.creator_landing_page_x_account

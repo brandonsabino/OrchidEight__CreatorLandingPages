@@ -10,10 +10,11 @@
   if creator_handle != blank
     assign is_creator_landing_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
+    assign creator_product_grid = creator_source.metafields.custom.creator_product_grid.value
 
-    if creator_overrides
-      assign creator_product_background = creator_overrides.page_background_image
+    if creator_overrides_enabled
+      assign creator_product_background = creator_product_grid.page_background_image
     else
       # LEGACY-METAFIELDS: delete this branch once every creator is migrated
       assign creator_product_background = creator_source.metafields.custom.product_grid_background_override

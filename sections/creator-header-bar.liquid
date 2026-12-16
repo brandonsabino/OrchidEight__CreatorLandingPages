@@ -23,22 +23,25 @@
 {%- if creator_handle != blank -%}
   {%- liquid
     assign creator_source = collections[creator_handle]
-    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
+    assign creator_identity = creator_source.metafields.custom.creator_identity.value
+    assign creator_header_bar = creator_source.metafields.custom.creator_header_bar.value
+    assign creator_socials = creator_source.metafields.custom.creator_socials.value
 
-    if creator_overrides
-      assign creator_x = creator_overrides.x_account
-      assign creator_instagram = creator_overrides.instagram_account
-      assign creator_twitch = creator_overrides.twitch_account
-      assign creator_youtube = creator_overrides.youtube_account
-      assign creator_tiktok = creator_overrides.tiktok_account
-      assign creator_bluesky = creator_overrides.bluesky_account
+    if creator_overrides_enabled
+      assign creator_x = creator_socials.x_account
+      assign creator_instagram = creator_socials.instagram_account
+      assign creator_twitch = creator_socials.twitch_account
+      assign creator_youtube = creator_socials.youtube_account
+      assign creator_tiktok = creator_socials.tiktok_account
+      assign creator_bluesky = creator_socials.bluesky_account
 
-      assign creator_logo = creator_overrides.logo
+      assign creator_logo = creator_identity.logo
 
-      assign border_color = creator_overrides.header_outer_background | default: 'transparent'
-      assign border_thickness = creator_overrides.header_border_thickness | default: 2
-      assign inner_background = creator_overrides.header_background | default: 'transparent'
-      assign content_color = creator_overrides.header_text_color | default: 'currentColor'
+      assign border_color = creator_header_bar.header_outer_background | default: 'transparent'
+      assign border_thickness = creator_header_bar.header_border_thickness | default: 2
+      assign inner_background = creator_header_bar.header_background | default: 'transparent'
+      assign content_color = creator_header_bar.header_text_color | default: 'currentColor'
     else
       # LEGACY-METAFIELDS: delete this branch once every creator is migrated
       assign creator_x = creator_source.metafields.custom.creator_landing_page_x_account

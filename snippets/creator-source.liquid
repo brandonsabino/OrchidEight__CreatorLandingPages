@@ -12,18 +12,26 @@
     endcapture
     assign creator_handle = creator_handle | strip
     assign creator_source = collections[creator_handle]
-    assign creator_overrides = creator_source.metafields.custom.creator_overrides.value
+    if creator_source.metafields.custom.creator_overrides_enabled.value
+      assign creator_socials = creator_source.metafields.custom.creator_socials.value
+      ...
+    else
+      # LEGACY-METAFIELDS
+    endif
 
-  A collection is a creator when its custom.creator_overrides metafield points
-  to a Creator Overrides entry, or (legacy) when its title is in one of the four
-  creator collection lists in theme settings.
+  A collection is a creator when its custom.creator_overrides_enabled boolean is
+  true, or (legacy) when its title is in one of the four creator collection
+  lists in theme settings. An enabled collection reads every group from its
+  creator_* metaobject references (identity, typography, header_bar,
+  accent_buttons, product_grid, product_cards, collection_banner, socials); a
+  group with no reference renders empty rather than falling back to legacy.
 
   The page's collection is checked first, then the product's collections. When
   more than one is a creator, a creator's own collection wins over one that
   groups several creators, such as Artist Alley:
-  1. Creator Overrides entries without Shared Collection set
+  1. Enabled collections without custom.shared_collection set
   2. Legacy collections, in list order (main list first, then each overflow)
-  3. Creator Overrides entries with Shared Collection set
+  3. Enabled collections with custom.shared_collection set
   Ties go to the earlier candidate.
 
   Accepts:
@@ -33,7 +41,7 @@
 {%- liquid
   if settings.enable_creator_landing_pages
     # LEGACY-METAFIELDS: the four creator collection lists, until every creator
-    # has a Creator Overrides entry. Each list is walked on its own rather than
+    # has creator_overrides_enabled turned on. Each list is walked on its own rather than
     # joined with concat: an empty collection list setting breaks a concat chain
     # and silently drops every list after it.
     assign legacy_lists = ''
@@ -67,10 +75,8 @@
 
       assign candidate_collection = collections[candidate_handle]
       assign rank = 99
-      assign candidate_overrides = candidate_collection.metafields.custom.creator_overrides.value
-
-      if candidate_overrides != blank
-        if candidate_overrides.shared_collection.value == true
+      if candidate_collection.metafields.custom.creator_overrides_enabled.value == true
+        if candidate_collection.metafields.custom.shared_collection.value == true
           assign rank = 5
         else
           assign rank = 0
