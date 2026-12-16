@@ -11,13 +11,263 @@
   "sections": {
     "main": {
       "type": "main-page",
+      "disabled": true,
       "settings": {
         "padding_top": 28,
         "padding_bottom": 28
       }
+    },
+    "slideshow_tYkW8J": {
+      "type": "slideshow",
+      "blocks": {
+        "slide_X3kFfV": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/pawel-czerwinski-BPrk2cOoCq8-unsplash.jpg",
+            "heading": "Warhammer Creators",
+            "heading_size": "hxl",
+            "subheading": "",
+            "button_label": "",
+            "link": "",
+            "button_style_secondary": false,
+            "box_align": "middle-center",
+            "show_text_box": false,
+            "text_alignment": "center",
+            "image_overlay_opacity": 0,
+            "color_scheme": "scheme-3",
+            "text_alignment_mobile": "center"
+          }
+        }
+      },
+      "block_order": [
+        "slide_X3kFfV"
+      ],
+      "name": "t:sections.slideshow.presets.name",
+      "settings": {
+        "layout": "full_bleed",
+        "slide_height": "medium",
+        "slider_visual": "counter",
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "image_behavior": "none",
+        "show_text_below": false,
+        "accessibility_info": "Slideshow about our brand"
+      }
+    },
+    "link_grid_XPMGmz": {
+      "type": "link-grid",
+      "blocks": {
+        "card_link_3gbQNb": {
+          "type": "card_link",
+          "name": "Adeptus",
+          "settings": {
+            "label": "Adeptus Ridiculous",
+            "target_id": "adeptus",
+            "page": "",
+            "background_color": "",
+            "text_color": ""
+          }
+        },
+        "card_link_pgLHeb": {
+          "type": "card_link",
+          "settings": {
+            "label": "Bricky",
+            "target_id": "bricky",
+            "page": "",
+            "background_color": "",
+            "text_color": ""
+          }
+        },
+        "card_link_iEMN63": {
+          "type": "card_link",
+          "settings": {
+            "label": "Aurelia Tempris",
+            "target_id": "aurelia",
+            "page": "",
+            "background_color": "",
+            "text_color": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_link_3gbQNb",
+        "card_link_pgLHeb",
+        "card_link_iEMN63"
+      ],
+      "name": "Link grid",
+      "settings": {
+        "color_scheme": "scheme-3",
+        "columns_desktop": 3,
+        "columns_mobile": 1,
+        "card_height": "small",
+        "corner_radius": 16,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "multirow_gapz4X": {
+      "type": "multirow",
+      "blocks": {
+        "row_Ucz3CA": {
+          "type": "row",
+          "name": "Adric Product Showcase",
+          "settings": {
+            "image": "shopify://shop_images/both_ecf9e3e5-401d-443b-b817-a893e5c6a711.png",
+            "image_count": 1,
+            "caption": "Shipping begins February",
+            "heading": "Dynasty and dominus tees",
+            "text": "<p>Choose red or green, dynasty or dominus with brand new tee shirts. Noted for being as comfortable as they are cute.</p>",
+            "button_label": "get yours",
+            "button_link": "shopify://products/adeptus-ridiculous-tee"
+          }
+        },
+        "row_kFNt6N": {
+          "type": "row",
+          "name": "Bricky Product Showcase",
+          "settings": {
+            "image": "shopify://shop_images/mockuplight.png",
+            "image_count": 1,
+            "caption": "Shipping shortly!",
+            "heading": "Floral shirts",
+            "text": "<p>Nothing says \"thirties\" like a good ole floral shirt.</p>",
+            "button_label": "shop now",
+            "button_link": "shopify://products/bricky-birthday-floral-shirt"
+          }
+        },
+        "row_PrBJGj": {
+          "type": "row",
+          "name": "Aurelia Product Showcase",
+          "settings": {
+            "image": "shopify://shop_images/AureliaTempris_tee_mockup2.png",
+            "image_count": 1,
+            "caption": "100% cotton",
+            "heading": "Mighty Tees",
+            "text": "<p>The Radiant Sons. Homebrew chapter of Aurelia Tempris, these warriors are well-renowned for their heroic deeds in space and on their homeworld of Belos. While their roles may vary, nothing can withstand the might of these men.</p>",
+            "button_label": "get yours",
+            "button_link": "shopify://products/aurelia-tempris-might-of-the-radiant-sons-tee"
+          }
+        }
+      },
+      "block_order": [
+        "row_Ucz3CA",
+        "row_kFNt6N",
+        "row_PrBJGj"
+      ],
+      "name": "t:sections.multirow.presets.name",
+      "settings": {
+        "image_height": "medium",
+        "desktop_image_width": "medium",
+        "heading_size": "h1",
+        "text_style": "body",
+        "button_style": "primary",
+        "desktop_content_position": "middle",
+        "desktop_content_alignment": "left",
+        "image_layout": "alternate-left",
+        "section_color_scheme": "scheme-1",
+        "row_color_scheme": "",
+        "mobile_content_alignment": "left",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "featured_collection_Ln934i": {
+      "type": "featured-collection",
+      "name": "Adeptus",
+      "settings": {
+        "target_id": "adeptus",
+        "title": "Adeptus Ridiculous",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": true,
+        "description_style": "body",
+        "collection": "adeptus-ridiculous",
+        "products_to_show": 15,
+        "columns_desktop": 4,
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": true,
+        "color_scheme": "",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "featured_collection_AfeLNp": {
+      "type": "featured-collection",
+      "name": "Bricky",
+      "settings": {
+        "target_id": "bricky",
+        "title": "Bricky",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "bricky",
+        "products_to_show": 15,
+        "columns_desktop": 4,
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": true,
+        "color_scheme": "",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "featured_collection_LkEC83": {
+      "type": "featured-collection",
+      "name": "Aurelia",
+      "settings": {
+        "target_id": "aurelia",
+        "title": "Aurelia Tempris",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": true,
+        "description_style": "body",
+        "collection": "aurelia-tempris",
+        "products_to_show": 15,
+        "columns_desktop": 4,
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": true,
+        "color_scheme": "",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "slideshow_tYkW8J",
+    "link_grid_XPMGmz",
+    "multirow_gapz4X",
+    "featured_collection_Ln934i",
+    "featured_collection_AfeLNp",
+    "featured_collection_LkEC83"
   ]
 }
