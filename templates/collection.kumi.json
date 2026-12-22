@@ -1,0 +1,95 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "main-collection-banner",
+      "disabled": true,
+      "custom_css": [
+        ".collection-hero__description {text-align: center; margin: auto; padding-bottom: 40px;}",
+        "table {width: 100% !important;}"
+      ],
+      "settings": {
+        "show_collection_description": true,
+        "show_collection_image": false,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "product-grid": {
+      "type": "main-collection-product-grid",
+      "blocks": {
+        "highlighted_products_dneate": {
+          "type": "highlighted_products",
+          "name": "KumiCon 26",
+          "settings": {
+            "heading": "KumiCon 26",
+            "filter_input_strings": "kumicon26",
+            "products_mobile": 1,
+            "products_desktop": 6,
+            "button_link_type": "view-all",
+            "button_link_text": "View All"
+          }
+        },
+        "highlighted_products_yFwr7A": {
+          "type": "highlighted_products",
+          "name": "Kumtober 26",
+          "settings": {
+            "heading": "Kumtober 26",
+            "filter_input_strings": "kumtober26",
+            "products_mobile": 1,
+            "products_desktop": 6,
+            "button_link_type": "view-all",
+            "button_link_text": "View All"
+          }
+        },
+        "highlighted_products_pxe8aU": {
+          "type": "highlighted_products",
+          "name": "Valentines 26",
+          "settings": {
+            "heading": "Valentines 26",
+            "filter_input_strings": "valentines26",
+            "products_mobile": 1,
+            "products_desktop": 6,
+            "button_link_type": "view-all",
+            "button_link_text": "View All"
+          }
+        }
+      },
+      "block_order": [
+        "highlighted_products_dneate",
+        "highlighted_products_yFwr7A",
+        "highlighted_products_pxe8aU"
+      ],
+      "settings": {
+        "target_id": "",
+        "enabled_filtered_sections": true,
+        "products_per_page": 36,
+        "columns_desktop": 3,
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "enable_filtering": false,
+        "filter_type": "horizontal",
+        "enable_sorting": false,
+        "columns_mobile": "1",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "product-grid"
+  ]
+}
