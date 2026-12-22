@@ -26,8 +26,8 @@
   if creator_handle != blank
     assign is_creator_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
-    assign creator_socials = creator_source.metafields.custom.creator_socials.value
+    assign creator_overrides_enabled = creator_source.metafields.creators.creator_overrides_enabled.value
+    assign creator_socials = creator_source.metafields.creators.creator_socials.value
   endif
 
   assign is_stacked = false

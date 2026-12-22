@@ -23,10 +23,10 @@
 {%- if creator_handle != blank -%}
   {%- liquid
     assign creator_source = collections[creator_handle]
-    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
-    assign creator_identity = creator_source.metafields.custom.creator_identity.value
-    assign creator_header_bar = creator_source.metafields.custom.creator_header_bar.value
-    assign creator_socials = creator_source.metafields.custom.creator_socials.value
+    assign creator_overrides_enabled = creator_source.metafields.creators.creator_overrides_enabled.value
+    assign creator_identity = creator_source.metafields.creators.creator_identity.value
+    assign creator_header_bar = creator_source.metafields.creators.creator_header_bar.value
+    assign creator_socials = creator_source.metafields.creators.creator_socials.value
 
     if creator_overrides_enabled
       assign creator_x = creator_socials.x_account

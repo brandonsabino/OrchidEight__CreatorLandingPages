@@ -10,8 +10,8 @@
   assign collection_page_match = false
   if creator_handle != blank and collection.handle == creator_handle
     assign collection_page_match = true
-    assign creator_overrides_enabled = collection.metafields.custom.creator_overrides_enabled.value
-    assign creator_collection_banner = collection.metafields.custom.creator_collection_banner.value
+    assign creator_overrides_enabled = collection.metafields.creators.creator_overrides_enabled.value
+    assign creator_collection_banner = collection.metafields.creators.creator_collection_banner.value
   endif
 
   # When the collection image is enabled, the creator's banner image is the only source: no image hides the section

@@ -12,14 +12,14 @@
     endcapture
     assign creator_handle = creator_handle | strip
     assign creator_source = collections[creator_handle]
-    if creator_source.metafields.custom.creator_overrides_enabled.value
-      assign creator_socials = creator_source.metafields.custom.creator_socials.value
+    if creator_source.metafields.creators.creator_overrides_enabled.value
+      assign creator_socials = creator_source.metafields.creators.creator_socials.value
       ...
     else
       # LEGACY-METAFIELDS
     endif
 
-  A collection is a creator when its custom.creator_overrides_enabled boolean is
+  A collection is a creator when its creators.creator_overrides_enabled boolean is
   true, or (legacy) when its title is in one of the four creator collection
   lists in theme settings. An enabled collection reads every group from its
   creator_* metaobject references (identity, typography, header_bar,
@@ -29,9 +29,9 @@
   The page's collection is checked first, then the product's collections. When
   more than one is a creator, a creator's own collection wins over one that
   groups several creators, such as Artist Alley:
-  1. Enabled collections without custom.shared_collection set
+  1. Enabled collections without creators.shared_collection set
   2. Legacy collections, in list order (main list first, then each overflow)
-  3. Enabled collections with custom.shared_collection set
+  3. Enabled collections with creators.shared_collection set
   Ties go to the earlier candidate.
 
   Accepts:
@@ -75,8 +75,8 @@
 
       assign candidate_collection = collections[candidate_handle]
       assign rank = 99
-      if candidate_collection.metafields.custom.creator_overrides_enabled.value == true
-        if candidate_collection.metafields.custom.shared_collection.value == true
+      if candidate_collection.metafields.creators.creator_overrides_enabled.value == true
+        if candidate_collection.metafields.creators.shared_collection.value == true
           assign rank = 5
         else
           assign rank = 0

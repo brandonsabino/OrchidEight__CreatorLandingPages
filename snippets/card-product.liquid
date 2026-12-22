@@ -62,9 +62,9 @@
   if creator_handle != blank
     assign is_creator_landing_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
-    assign creator_accent_buttons = creator_source.metafields.custom.creator_accent_buttons.value
-    assign creator_product_cards = creator_source.metafields.custom.creator_product_cards.value
+    assign creator_overrides_enabled = creator_source.metafields.creators.creator_overrides_enabled.value
+    assign creator_accent_buttons = creator_source.metafields.creators.creator_accent_buttons.value
+    assign creator_product_cards = creator_source.metafields.creators.creator_product_cards.value
 
     if creator_overrides_enabled
       assign creator_accent_color = creator_accent_buttons.accent_color

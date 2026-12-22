@@ -80,11 +80,16 @@ export const GROUPS = [
   },
 ];
 
+// Namespace of every collection metafield this migration defines. Legacy values
+// are read from the `custom` namespace (LEGACY_NAMESPACE).
+export const NAMESPACE = 'creators';
+export const LEGACY_NAMESPACE = 'custom';
+
 // Collection metafield key for each group's reference: same as the metaobject type.
 export const referenceKey = (group) => group.type;
 
-// Plain collection metafields this migration defines (show_twitch_banner and the
-// countdown date already exist and are left alone).
+// Plain collection metafields this migration defines, in NAMESPACE (custom.show_twitch_banner
+// and the countdown date already exist and are left alone).
 export const FLAGS = [
   {
     key: 'creator_overrides_enabled',

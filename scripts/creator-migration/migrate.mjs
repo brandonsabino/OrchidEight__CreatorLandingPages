@@ -7,7 +7,7 @@
 // scripts/shopify/rollback.mjs can undo the run. Nothing here deletes or changes
 // a legacy metafield, so the legacy system keeps working throughout.
 
-import { GROUPS, FLAGS, LEGACY_LIST_SETTINGS, referenceKey } from './schema.mjs';
+import { GROUPS, FLAGS, LEGACY_LIST_SETTINGS, NAMESPACE, LEGACY_NAMESPACE, referenceKey } from './schema.mjs';
 import { gql, assertNoUserErrors, auth, requireStore } from '../shopify/client.mjs';
 import { beginWriteRun } from '../shopify/journal.mjs';
 
@@ -29,7 +29,7 @@ const USAGE = `Usage: node migrate.mjs <command> [options]
   definitions [--apply]          Create the 8 metaobject definitions and 10 collection metafield definitions
   creators [--apply]             Copy legacy values into metaobject entries and set the collection references
       --only a,b                   Only these collection handles
-      --shared a,b                 Also set custom.shared_collection on these handles
+      --shared a,b                 Also set creators.shared_collection on these handles
   enable <handle...>|--all [--apply]    Switch creators to the metaobject system
   disable <handle...>|--all [--apply]   Switch creators back to the legacy system
 
@@ -48,9 +48,9 @@ async function collectionMetafieldDefinitions() {
   let after = null;
   do {
     const data = await gql(
-      `query($after: String) { metafieldDefinitions(first: 250, after: $after, ownerType: COLLECTION, namespace: "custom") {
+      `query($after: String, $ns: String!) { metafieldDefinitions(first: 250, after: $after, ownerType: COLLECTION, namespace: $ns) {
         nodes { id key type { name } } pageInfo { hasNextPage endCursor } } }`,
-      { after }
+      { after, ns: NAMESPACE }
     );
     for (const d of data.metafieldDefinitions.nodes) map.set(d.key, d);
     after = data.metafieldDefinitions.pageInfo.hasNextPage ? data.metafieldDefinitions.pageInfo.endCursor : null;
@@ -72,13 +72,16 @@ async function legacyCreatorLists() {
 }
 
 const COLLECTION_FIELDS = `id handle title
-  metafields(first: 100, namespace: "custom") { nodes { key type value } }`;
+  legacy: metafields(first: 100, namespace: "${LEGACY_NAMESPACE}") { nodes { key type value } }
+  overrides: metafields(first: 50, namespace: "${NAMESPACE}") { nodes { key type value } }`;
 
 async function collectionByHandle(handle) {
   const data = await gql(`query($handle: String!) { collectionByIdentifier(identifier: { handle: $handle }) { ${COLLECTION_FIELDS} } }`, { handle });
   const c = data.collectionByIdentifier;
   if (!c) return null;
-  return { ...c, metafields: Object.fromEntries(c.metafields.nodes.map((m) => [m.key, m])) };
+  const byKey = (conn) => Object.fromEntries(conn.nodes.map((m) => [m.key, m]));
+  // metafields: legacy values in custom; overrides: this migration's fields in creators
+  return { id: c.id, handle: c.handle, title: c.title, metafields: byKey(c.legacy), overrides: byKey(c.overrides) };
 }
 
 // Handles of every creator collection: in a legacy list, or already pointed at the new system.
@@ -110,13 +113,13 @@ async function status() {
       continue;
     }
     const inLists = lists.map((l, i) => (l.includes(handle) ? i + 1 : null)).filter(Boolean).join(',');
-    const refs = GROUPS.filter((g) => c.metafields[referenceKey(g)]?.value).length;
+    const refs = GROUPS.filter((g) => c.overrides[referenceKey(g)]?.value).length;
     rows.push([
       handle,
       inLists,
       `${refs}/${GROUPS.length}`,
-      c.metafields.creator_overrides_enabled?.value === 'true' ? 'ON' : 'off',
-      c.metafields.shared_collection?.value === 'true' ? 'shared' : '',
+      c.overrides.creator_overrides_enabled?.value === 'true' ? 'ON' : 'off',
+      c.overrides.shared_collection?.value === 'true' ? 'shared' : '',
     ]);
   }
   printTable(['collection', 'lists', 'refs', 'enabled', 'shared'], rows);
@@ -183,10 +186,10 @@ async function definitions() {
 
   for (const def of wanted) {
     if (metafieldDefs.has(def.key)) {
-      console.log(`= collection custom.${def.key}: exists`);
+      console.log(`= collection ${NAMESPACE}.${def.key}: exists`);
       continue;
     }
-    console.log(`+ collection custom.${def.key} (${def.type})`);
+    console.log(`+ collection ${NAMESPACE}.${def.key} (${def.type})`);
     if (!APPLY) continue;
     const validations = def.group ? [{ name: 'metaobject_definition_id', value: defIds[def.group.type] }] : [];
     if (def.group && !defIds[def.group.type]) throw new Error(`No definition id for ${def.group.type}`);
@@ -195,7 +198,7 @@ async function definitions() {
       {
         def: {
           ownerType: 'COLLECTION',
-          namespace: 'custom',
+          namespace: NAMESPACE,
           key: def.key,
           name: def.name,
           description: def.description,
@@ -207,7 +210,7 @@ async function definitions() {
       }
     );
     assertNoUserErrors(def.key, data.metafieldDefinitionCreate);
-    run.record({ kind: 'metafieldDefinitionCreated', id: data.metafieldDefinitionCreate.createdDefinition.id, ownerType: 'COLLECTION', namespace: 'custom', key: def.key });
+    run.record({ kind: 'metafieldDefinitionCreated', id: data.metafieldDefinitionCreate.createdDefinition.id, ownerType: 'COLLECTION', namespace: NAMESPACE, key: def.key });
   }
 
   if (!APPLY) console.log('\nDry run. Re-run with --apply to create the definitions above.');
@@ -319,15 +322,15 @@ async function creators() {
     if (APPLY && references.length) {
       const data = await gql(
         `mutation($mfs: [MetafieldsSetInput!]!) { metafieldsSet(metafields: $mfs) { userErrors { field message } } }`,
-        { mfs: references.map((r) => ({ ownerId: collection.id, namespace: 'custom', ...r })) }
+        { mfs: references.map((r) => ({ ownerId: collection.id, namespace: NAMESPACE, ...r })) }
       );
       assertNoUserErrors(`${handle} references`, data.metafieldsSet);
       for (const r of references) {
-        const prev = collection.metafields[r.key];
+        const prev = collection.overrides[r.key];
         run.record({
           kind: 'metafieldsSet',
           ownerId: collection.id,
-          namespace: 'custom',
+          namespace: NAMESPACE,
           key: r.key,
           before: prev ? { type: prev.type, value: prev.value } : null,
           after: { type: r.type, value: r.value },
@@ -356,8 +359,8 @@ async function setEnabled(on) {
       console.warn(`! ${handle}: collection not found; skipped`);
       continue;
     }
-    const refs = GROUPS.filter((g) => collection.metafields[referenceKey(g)]?.value).length;
-    if (on && !collection.metafields.creator_identity?.value) {
+    const refs = GROUPS.filter((g) => collection.overrides[referenceKey(g)]?.value).length;
+    if (on && !collection.overrides.creator_identity?.value) {
       console.warn(`! ${handle}: no creator_identity reference yet. Run "creators --only ${handle} --apply" first; skipped`);
       continue;
     }
@@ -365,14 +368,14 @@ async function setEnabled(on) {
     if (!APPLY) continue;
     const data = await gql(
       `mutation($mfs: [MetafieldsSetInput!]!) { metafieldsSet(metafields: $mfs) { userErrors { field message } } }`,
-      { mfs: [{ ownerId: collection.id, namespace: 'custom', key: 'creator_overrides_enabled', type: 'boolean', value: String(on) }] }
+      { mfs: [{ ownerId: collection.id, namespace: NAMESPACE, key: 'creator_overrides_enabled', type: 'boolean', value: String(on) }] }
     );
     assertNoUserErrors(handle, data.metafieldsSet);
-    const prev = collection.metafields.creator_overrides_enabled;
+    const prev = collection.overrides.creator_overrides_enabled;
     run.record({
       kind: 'metafieldsSet',
       ownerId: collection.id,
-      namespace: 'custom',
+      namespace: NAMESPACE,
       key: 'creator_overrides_enabled',
       before: prev ? { type: prev.type, value: prev.value } : null,
       after: { type: 'boolean', value: String(on) },

@@ -111,8 +111,8 @@
         {%- for creator_handle in creator_handle_list -%}
           {%- liquid
             assign creator = collections[creator_handle]
-            assign creator_overrides_enabled = creator.metafields.custom.creator_overrides_enabled.value
-            assign creator_socials = creator.metafields.custom.creator_socials.value
+            assign creator_overrides_enabled = creator.metafields.creators.creator_overrides_enabled.value
+            assign creator_socials = creator.metafields.creators.creator_socials.value
 
             if creator_overrides_enabled
               assign creator_x = creator_socials.x_account.value.url

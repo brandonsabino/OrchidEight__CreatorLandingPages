@@ -27,8 +27,8 @@
   if creator_handle != blank
     assign is_creator_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
-    assign creator_socials = creator_source.metafields.custom.creator_socials.value
+    assign creator_overrides_enabled = creator_source.metafields.creators.creator_overrides_enabled.value
+    assign creator_socials = creator_source.metafields.creators.creator_socials.value
   endif
 
   # A manual channel always wins, so the section also works off a creator page
@@ -207,7 +207,7 @@
       "id": "require_opt_in",
       "default": false,
       "label": "Require creator opt-in",
-      "info": "On creator pages, shows the banner only when the creator's Show Twitch Banner field (Creator Overrides entry, or the legacy custom.show_twitch_banner metafield) is set to true. False or unset hides it."
+      "info": "On creator pages, shows the banner only when the creator collection's Show Twitch Banner metafield (custom.show_twitch_banner) is set to true. False or unset hides it."
     },
     {
       "type": "paragraph",

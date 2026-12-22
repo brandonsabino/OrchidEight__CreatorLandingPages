@@ -13,8 +13,8 @@
   if creator_handle != blank and collection.handle == creator_handle
     assign is_creator_landing_page = true
     assign creator_source = collections[creator_handle]
-    assign creator_overrides_enabled = creator_source.metafields.custom.creator_overrides_enabled.value
-    assign creator_collection_banner = creator_source.metafields.custom.creator_collection_banner.value
+    assign creator_overrides_enabled = creator_source.metafields.creators.creator_overrides_enabled.value
+    assign creator_collection_banner = creator_source.metafields.creators.creator_collection_banner.value
 
     if creator_overrides_enabled
       assign creator_collection_banner_background = creator_collection_banner.banner_background
