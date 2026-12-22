@@ -9,5 +9,8 @@ ehthumbs.db
 Thumbs.db
 
 # Creator migration script credentials
-scripts/creator-migration/.env
-scripts/creator-migration/.token.json
+scripts/.env
+scripts/.token.json
+
+# Catalog snapshots and write journals from scripts/shopify
+backups/

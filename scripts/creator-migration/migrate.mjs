@@ -2,28 +2,14 @@
 // Creator overrides migration: legacy creator_landing_page_* collection
 // metafields -> grouped Creator metaobjects. See README.md.
 //
-// Every command is a dry run unless --apply is passed. Nothing here deletes or
-// changes a legacy metafield, so the legacy system keeps working throughout.
+// Every command is a dry run unless --apply is passed. With --apply, a catalog
+// snapshot is taken first (backups/), and every write is journaled so
+// scripts/shopify/rollback.mjs can undo the run. Nothing here deletes or changes
+// a legacy metafield, so the legacy system keeps working throughout.
 
-import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { GROUPS, FLAGS, LEGACY_LIST_SETTINGS, referenceKey } from './schema.mjs';
-import { createAuth } from './auth.mjs';
-
-const here = dirname(fileURLToPath(import.meta.url));
-if (existsSync(join(here, '.env'))) process.loadEnvFile(join(here, '.env'));
-
-const STORE = process.env.SHOPIFY_STORE;
-const auth = createAuth({
-  dir: here,
-  store: STORE,
-  clientId: process.env.SHOPIFY_CLIENT_ID,
-  clientSecret: process.env.SHOPIFY_CLIENT_SECRET,
-  legacyToken: process.env.SHOPIFY_ADMIN_TOKEN,
-  bootstrapRefreshToken: process.env.SHOPIFY_REFRESH_TOKEN,
-});
-const API_VERSION = process.env.SHOPIFY_API_VERSION || '2026-10';
+import { gql, assertNoUserErrors, auth, requireStore } from '../shopify/client.mjs';
+import { beginWriteRun } from '../shopify/journal.mjs';
 
 const argv = process.argv.slice(2);
 const command = argv[0];
@@ -47,41 +33,8 @@ const USAGE = `Usage: node migrate.mjs <command> [options]
   enable <handle...>|--all [--apply]    Switch creators to the metaobject system
   disable <handle...>|--all [--apply]   Switch creators back to the legacy system
 
-Without --apply nothing is written; the plan is printed instead.`;
-
-// ---------------------------------------------------------------- Admin API
-
-async function gql(query, variables = {}, attempt = 0) {
-  const res = await fetch(`https://${STORE}/admin/api/${API_VERSION}/graphql.json`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': await auth.accessToken() },
-    body: JSON.stringify({ query, variables }),
-  });
-  if (res.status === 429 || res.status >= 500) {
-    if (attempt >= 5) throw new Error(`Admin API ${res.status} after retries`);
-    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
-    return gql(query, variables, attempt + 1);
-  }
-  if (res.status === 401 && attempt === 0) {
-    auth.invalidate();
-    return gql(query, variables, attempt + 1);
-  }
-  const body = await res.json();
-  if (body.errors) {
-    if (typeof body.errors === 'string') throw new Error(`Admin API ${res.status}: ${body.errors}`);
-    if (body.errors.some((e) => e.extensions?.code === 'THROTTLED') && attempt < 5) {
-      await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
-      return gql(query, variables, attempt + 1);
-    }
-    throw new Error(`Admin API error: ${JSON.stringify(body.errors, null, 2)}`);
-  }
-  return body.data;
-}
-
-function assertNoUserErrors(label, payload) {
-  const errors = payload?.userErrors || [];
-  if (errors.length) throw new Error(`${label}: ${JSON.stringify(errors)}`);
-}
+Without --apply nothing is written; the plan is printed instead. With --apply, a catalog
+snapshot is taken first and the run can be undone with scripts/shopify/rollback.mjs.`;
 
 // ---------------------------------------------------------------- Reads
 
@@ -170,6 +123,7 @@ async function status() {
 }
 
 async function definitions() {
+  const run = APPLY ? await beginWriteRun('definitions') : null;
   const existing = await metaobjectDefinitions();
   const defIds = {};
 
@@ -190,6 +144,7 @@ async function definitions() {
           { id: found.id, def: { fieldDefinitions: missing.map((f) => ({ create: fieldDefinitionInput(f) })) } }
         );
         assertNoUserErrors(group.type, data.metaobjectDefinitionUpdate);
+        run.record({ kind: 'metaobjectDefinitionFieldsAdded', id: found.id, type: group.type, keys: missing.map((f) => f.key) });
       }
       continue;
     }
@@ -210,6 +165,7 @@ async function definitions() {
       );
       assertNoUserErrors(group.type, data.metaobjectDefinitionCreate);
       defIds[group.type] = data.metaobjectDefinitionCreate.metaobjectDefinition.id;
+      run.record({ kind: 'metaobjectDefinitionCreated', id: defIds[group.type], type: group.type });
     }
   }
 
@@ -251,6 +207,7 @@ async function definitions() {
       }
     );
     assertNoUserErrors(def.key, data.metafieldDefinitionCreate);
+    run.record({ kind: 'metafieldDefinitionCreated', id: data.metafieldDefinitionCreate.createdDefinition.id, ownerType: 'COLLECTION', namespace: 'custom', key: def.key });
   }
 
   if (!APPLY) console.log('\nDry run. Re-run with --apply to create the definitions above.');
@@ -301,6 +258,7 @@ async function creators() {
   if (missingDefs.length && APPLY) throw new Error(`Run "definitions --apply" first. Missing: ${missingDefs.join(', ')}`);
   if (missingDefs.length) console.log(`(Definitions not created yet: ${missingDefs.length} missing. Fine for a dry run.)`);
 
+  const run = APPLY ? await beginWriteRun('creators') : null;
   console.log(`${handles.length} creator collection(s)${APPLY ? '' : ' (dry run)'}\n`);
 
   for (const handle of handles) {
@@ -328,12 +286,26 @@ async function creators() {
       console.log(`  + ${group.type}/${handle}: ${fields.map((f) => f.key).join(', ')}`);
       if (!APPLY) continue;
 
+      const existing = (
+        await gql(`query($h: MetaobjectHandleInput!) { metaobjectByHandle(handle: $h) { id fields { key value } } }`, {
+          h: { type: group.type, handle },
+        })
+      ).metaobjectByHandle;
       const data = await gql(
         `mutation($handle: MetaobjectHandleInput!, $mo: MetaobjectUpsertInput!) {
           metaobjectUpsert(handle: $handle, metaobject: $mo) { metaobject { id } userErrors { field message } } }`,
         { handle: { type: group.type, handle }, mo: { fields } }
       );
       assertNoUserErrors(`${handle} ${group.type}`, data.metaobjectUpsert);
+      run.record({
+        kind: 'metaobjectUpserted',
+        id: data.metaobjectUpsert.metaobject.id,
+        type: group.type,
+        handle,
+        created: !existing,
+        before: existing ? existing.fields : null,
+        afterKeys: fields.map((f) => f.key),
+      });
       references.push({ key: referenceKey(group), type: 'metaobject_reference', value: data.metaobjectUpsert.metaobject.id });
     }
 
@@ -350,6 +322,17 @@ async function creators() {
         { mfs: references.map((r) => ({ ownerId: collection.id, namespace: 'custom', ...r })) }
       );
       assertNoUserErrors(`${handle} references`, data.metafieldsSet);
+      for (const r of references) {
+        const prev = collection.metafields[r.key];
+        run.record({
+          kind: 'metafieldsSet',
+          ownerId: collection.id,
+          namespace: 'custom',
+          key: r.key,
+          before: prev ? { type: prev.type, value: prev.value } : null,
+          after: { type: r.type, value: r.value },
+        });
+      }
       console.log(`  set ${references.length} collection metafield(s)`);
     }
   }
@@ -365,6 +348,7 @@ async function setEnabled(on) {
   let handles = positional;
   if (ALL) handles = (await creatorHandles()).handles;
   if (!handles.length) throw new Error('Name one or more collection handles, or pass --all');
+  const run = APPLY ? await beginWriteRun(on ? 'enable' : 'disable') : null;
 
   for (const handle of handles) {
     const collection = await collectionByHandle(handle);
@@ -384,6 +368,15 @@ async function setEnabled(on) {
       { mfs: [{ ownerId: collection.id, namespace: 'custom', key: 'creator_overrides_enabled', type: 'boolean', value: String(on) }] }
     );
     assertNoUserErrors(handle, data.metafieldsSet);
+    const prev = collection.metafields.creator_overrides_enabled;
+    run.record({
+      kind: 'metafieldsSet',
+      ownerId: collection.id,
+      namespace: 'custom',
+      key: 'creator_overrides_enabled',
+      before: prev ? { type: prev.type, value: prev.value } : null,
+      after: { type: 'boolean', value: String(on) },
+    });
   }
   if (!APPLY) console.log('\nDry run. Re-run with --apply.');
 }
@@ -404,10 +397,7 @@ if (!commands[command]) {
   console.log(USAGE);
   process.exit(command ? 1 : 0);
 }
-if (!STORE) {
-  console.error('Set SHOPIFY_STORE in scripts/creator-migration/.env (see .env.example)');
-  process.exit(1);
-}
+requireStore();
 
 commands[command]().catch((err) => {
   console.error(err.message);

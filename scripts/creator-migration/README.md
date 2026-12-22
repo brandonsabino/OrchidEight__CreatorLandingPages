@@ -13,10 +13,11 @@ Not a theme file: Shopify ignores `scripts/` on push. Needs Node 22+, no install
 
 ## Setup
 
-1. In the Shopify admin, create a custom app with these Admin API scopes: `read_metaobject_definitions`,
-   `write_metaobject_definitions`, `read_metaobjects`, `write_metaobjects`, `read_products`, `write_products`
-   and `read_themes`.
-2. `cp .env.example .env` and paste the app's Admin API token. `.env` is gitignored.
+Credentials and the API client are shared in `scripts/shopify/`; see its README. In short, `scripts/.env`
+holds the store, client ID and secret, and tokens refresh themselves in `scripts/.token.json`.
+
+Every `--apply` takes a catalog backup first and journals its writes, so a run can be undone with
+`node scripts/shopify/rollback.mjs backups/<run folder> --apply`.
 
 ## Run
 
@@ -24,6 +25,7 @@ Every command is a dry run that prints its plan. Add `--apply` to write.
 
 ```bash
 cd scripts/creator-migration
+node migrate.mjs auth                           # connection, scopes, token expiry
 node migrate.mjs status                         # every creator: lists, refs set, enabled, shared
 node migrate.mjs definitions --apply            # 8 metaobject types + 10 collection metafields (idempotent)
 node migrate.mjs creators --only cottontail     # preview one creator's entries
