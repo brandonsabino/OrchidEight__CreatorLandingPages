@@ -9,12 +9,20 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GROUPS, FLAGS, LEGACY_LIST_SETTINGS, referenceKey } from './schema.mjs';
+import { createAuth } from './auth.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 if (existsSync(join(here, '.env'))) process.loadEnvFile(join(here, '.env'));
 
 const STORE = process.env.SHOPIFY_STORE;
-const TOKEN = process.env.SHOPIFY_ADMIN_TOKEN;
+const auth = createAuth({
+  dir: here,
+  store: STORE,
+  clientId: process.env.SHOPIFY_CLIENT_ID,
+  clientSecret: process.env.SHOPIFY_CLIENT_SECRET,
+  legacyToken: process.env.SHOPIFY_ADMIN_TOKEN,
+  bootstrapRefreshToken: process.env.SHOPIFY_REFRESH_TOKEN,
+});
 const API_VERSION = process.env.SHOPIFY_API_VERSION || '2026-10';
 
 const argv = process.argv.slice(2);
@@ -30,6 +38,7 @@ const positional = argv.slice(1).filter((a, i, all) => !a.startsWith('--') && ![
 
 const USAGE = `Usage: node migrate.mjs <command> [options]
 
+  auth                           Check the connection: shop, granted scopes, token expiry
   status                         Each creator collection: which lists it is in, refs set, flags
   definitions [--apply]          Create the 8 metaobject definitions and 10 collection metafield definitions
   creators [--apply]             Copy legacy values into metaobject entries and set the collection references
@@ -45,7 +54,7 @@ Without --apply nothing is written; the plan is printed instead.`;
 async function gql(query, variables = {}, attempt = 0) {
   const res = await fetch(`https://${STORE}/admin/api/${API_VERSION}/graphql.json`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': TOKEN },
+    headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': await auth.accessToken() },
     body: JSON.stringify({ query, variables }),
   });
   if (res.status === 429 || res.status >= 500) {
@@ -53,8 +62,13 @@ async function gql(query, variables = {}, attempt = 0) {
     await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
     return gql(query, variables, attempt + 1);
   }
+  if (res.status === 401 && attempt === 0) {
+    auth.invalidate();
+    return gql(query, variables, attempt + 1);
+  }
   const body = await res.json();
   if (body.errors) {
+    if (typeof body.errors === 'string') throw new Error(`Admin API ${res.status}: ${body.errors}`);
     if (body.errors.some((e) => e.extensions?.code === 'THROTTLED') && attempt < 5) {
       await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
       return gql(query, variables, attempt + 1);
@@ -122,6 +136,14 @@ async function creatorHandles() {
 }
 
 // ---------------------------------------------------------------- Commands
+
+async function checkAuth() {
+  const data = await gql(`{ shop { name myshopifyDomain } currentAppInstallation { accessScopes { handle } } }`);
+  console.log(`Connected to ${data.shop.name} (${data.shop.myshopifyDomain})`);
+  console.log(`Scopes: ${data.currentAppInstallation.accessScopes.map((s) => s.handle).join(', ')}`);
+  const t = auth.describe();
+  if (t) console.log(`Access token expires ${t.access_expires}; refresh token expires ${t.refresh_expires}`);
+}
 
 async function status() {
   const { themeName, lists } = await legacyCreatorLists();
@@ -276,7 +298,8 @@ async function creators() {
 
   const defs = await metaobjectDefinitions();
   const missingDefs = GROUPS.filter((g) => !defs.has(g.type)).map((g) => g.type);
-  if (missingDefs.length) throw new Error(`Run "definitions --apply" first. Missing: ${missingDefs.join(', ')}`);
+  if (missingDefs.length && APPLY) throw new Error(`Run "definitions --apply" first. Missing: ${missingDefs.join(', ')}`);
+  if (missingDefs.length) console.log(`(Definitions not created yet: ${missingDefs.length} missing. Fine for a dry run.)`);
 
   console.log(`${handles.length} creator collection(s)${APPLY ? '' : ' (dry run)'}\n`);
 
@@ -375,14 +398,14 @@ function printTable(header, rows) {
   rows.forEach((r) => console.log(line(r)));
 }
 
-const commands = { status, definitions, creators, enable: () => setEnabled(true), disable: () => setEnabled(false) };
+const commands = { auth: checkAuth, status, definitions, creators, enable: () => setEnabled(true), disable: () => setEnabled(false) };
 
 if (!commands[command]) {
   console.log(USAGE);
   process.exit(command ? 1 : 0);
 }
-if (!STORE || !TOKEN) {
-  console.error('Set SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN in scripts/creator-migration/.env (see .env.example)');
+if (!STORE) {
+  console.error('Set SHOPIFY_STORE in scripts/creator-migration/.env (see .env.example)');
   process.exit(1);
 }
 

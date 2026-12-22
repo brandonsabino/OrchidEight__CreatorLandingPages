@@ -10,3 +10,4 @@ Thumbs.db
 
 # Creator migration script credentials
 scripts/creator-migration/.env
+scripts/creator-migration/.token.json
